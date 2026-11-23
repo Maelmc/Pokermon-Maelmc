@@ -1081,7 +1081,7 @@ return {
   list = {
     --wingull, pelipper,
     --ralts, kirlia, gardevoir, mega_gardevoir,
-    gulpin, swalot,
+    --gulpin, swalot,
     --lunatone, solrock,
     --kecleon,
     --shuppet, banette, mega_banette, fake_mega_banette,
