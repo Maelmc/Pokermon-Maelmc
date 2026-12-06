@@ -6,7 +6,6 @@ local nihilego = {
   soul_pos = {x = PokemonSprites["nihilego"].base.pos.x + 1, y = PokemonSprites["nihilego"].base.pos.y},
   config = {extra = {h_size = 3, chips = 1, next_boost = 1, next_increase = 1, unscalable_chips = 7}},
   loc_vars = function(self, info_queue, card)
-    
     info_queue[#info_queue+1] = {set = 'Other', key = 'ultra_beast'}
     info_queue[#info_queue+1] = {set = 'Other', key = 'beast_boost'}
     return {vars = {
@@ -60,17 +59,16 @@ local buzzwole = {
   gen = 7,
   pos = PokemonSprites["buzzwole"].base.pos,
   soul_pos = {x = PokemonSprites["buzzwole"].base.pos.x + 1, y = PokemonSprites["buzzwole"].base.pos.y},
-  config = {extra = {hands = 2, chips = 1, next_boost = 1, next_increase = 1, unscalable_mult = 1}},
+  config = {extra = {hands = 2, chips = 1, next_boost = 1, next_increase = 1, unscalable_Xmult = 1}},
   loc_vars = function(self, info_queue, card)
-    
     info_queue[#info_queue+1] = {set = 'Other', key = 'ultra_beast'}
     info_queue[#info_queue+1] = {set = 'Other', key = 'beast_boost'}
     return {vars = {
               card.ability.extra.hands,
               card.ability.extra.next_boost - pokermon.energy.get_total_energy(card),
-              card.ability.extra.unscalable_mult,
+              card.ability.extra.unscalable_Xmult,
               card.ability.extra.next_boost - pokermon.energy.get_total_energy(card) <= 1 and "" or "s",
-              G.GAME.current_round.hands_played == 0 and card.ability.extra.unscalable_mult * (G.GAME.current_round.hands_left-1) or 1
+              G.GAME.current_round.hands_played == 0 and card.ability.extra.unscalable_Xmult * (G.GAME.current_round.hands_left-1) or 1
             }}
   end,
   rarity = "maelmc_ultra_beast",
@@ -98,7 +96,7 @@ local buzzwole = {
 
     if context.joker_main and G.GAME.current_round.hands_played == 0 then
       return {
-        xmult = card.ability.extra.unscalable_mult * G.GAME.current_round.hands_left
+        xmult = card.ability.extra.unscalable_Xmult * G.GAME.current_round.hands_left
       }
     end
 
@@ -126,7 +124,6 @@ local pheromosa = {
   soul_pos = {x = PokemonSprites["pheromosa"].base.pos.x + 1, y = PokemonSprites["pheromosa"].base.pos.y},
   config = {extra = {d_size = 4, chips = 1, next_boost = 1, next_increase = 1, unscalable_dollars = 2, poker_hands = {"Flush Five","Flush House","Five of a Kind","Straight Flush","Four of a Kind"}}},
   loc_vars = function(self, info_queue, card)
-    
     info_queue[#info_queue+1] = {set = 'Other', key = 'ultra_beast'}
     info_queue[#info_queue+1] = {set = 'Other', key = 'beast_boost'}
     return {vars = {
@@ -264,16 +261,16 @@ local celesteela = {
   gen = 7,
   pos = PokemonSprites["celesteela"].base.pos,
   soul_pos = {x = PokemonSprites["celesteela"].base.pos.x + 1, y = PokemonSprites["celesteela"].base.pos.y},
-  config = {extra = {card_limit = 1, chips = 1, next_boost = 2, next_increase = 2, unscalable_mult = 1, unscalable_mult2 = 0.2}},
+  config = {extra = {card_limit = 1, chips = 1, next_boost = 2, next_increase = 2, unscalable_Xmult = 1, unscalable_Xmult2 = 0.2}},
   loc_vars = function(self, info_queue, card)
-    
+
     info_queue[#info_queue+1] = {set = 'Other', key = 'ultra_beast'}
     info_queue[#info_queue+1] = {set = 'Other', key = 'beast_boost'}
     return {vars = {
               card.ability.extra.card_limit,
               card.ability.extra.next_boost - pokermon.energy.get_total_energy(card),
-              card.ability.extra.unscalable_mult2,
-              card.ability.extra.unscalable_mult,
+              card.ability.extra.unscalable_Xmult2,
+              card.ability.extra.unscalable_Xmult,
               card.ability.extra.next_boost - pokermon.energy.get_total_energy(card) <= 1 and "" or "s",
             }}
   end,
@@ -300,16 +297,21 @@ local celesteela = {
     end
 
     if context.setting_blind and not context.blueprint then
-      card.ability.extra.unscalable_mult = card.ability.extra.unscalable_mult + card.ability.extra.unscalable_mult2 * (G.consumeables.config.card_limit - #G.consumeables.cards)
-      return {
-        message = localize { type = 'variable', key = 'a_xmult', vars = { card.ability.extra.unscalable_mult2 * (G.consumeables.config.card_limit - #G.consumeables.cards) } },
-        colour = G.C.RED,
-      }
+      SMODS.scale_card(card, {
+        ref_value = 'unscalable_Xmult',
+        scalar_value = 'unscalable_Xmult2',
+        operation = function(ref_table, ref_value, initial, change)
+          ref_table[ref_value] = initial + #context.hand_drawn * (G.consumeables.config.card_limit - #G.consumeables.cards)
+        end,
+        message_key = 'a_xmult',
+      })
+
+      return nil, true
     end
 
-    if context.joker_main and card.ability.extra.unscalable_mult ~= 1 then
+    if context.joker_main and card.ability.extra.unscalable_Xmult ~= 1 then
       return {
-        xmult = card.ability.extra.unscalable_mult
+        xmult = card.ability.extra.unscalable_Xmult
       }
     end
 
@@ -334,9 +336,8 @@ local kartana = {
   gen = 7,
   pos = PokemonSprites["kartana"].base.pos,
   soul_pos = {x = PokemonSprites["kartana"].base.pos.x + 1, y = PokemonSprites["kartana"].base.pos.y},
-  config = {extra = {booster_choice_mod = 1, chips = 1, next_boost = 3, next_increase = 3, unscalable_mult = 0, unscalable_mult2 = 5, size_of_booster = 0}},
+  config = {extra = {booster_choice_mod = 1, chips = 1, next_boost = 3, next_increase = 3, unscalable_mult = 0, unscalable_mult2 = 5}},
   loc_vars = function(self, info_queue, card)
-    
     info_queue[#info_queue+1] = {set = 'Other', key = 'ultra_beast'}
     info_queue[#info_queue+1] = {set = 'Other', key = 'beast_boost'}
     return {vars = {
@@ -370,16 +371,18 @@ local kartana = {
       }
     end
 
-    if context.open_booster and not context.blueprint then
-      card.ability.extra.size_of_booster = G.GAME.pack_choices
-    end
-
     if context.skipping_booster and not context.blueprint then
-      card.ability.extra.unscalable_mult = card.ability.extra.unscalable_mult + card.ability.extra.unscalable_mult2 * G.GAME.pack_choices
-      return {
-        message = localize { type = 'variable', key = 'a_mult', vars = { card.ability.extra.unscalable_mult2 * G.GAME.pack_choices} },
-        colour = G.C.RED,
-      }
+      local pack_choices = G.GAME.pack_choices
+      SMODS.scale_card(card, {
+        ref_value = 'unscalable_mult',
+        scalar_value = 'unscalable_mult2',
+        operation = function(ref_table, ref_value, initial, change)
+          ref_table[ref_value] = initial + change * pack_choices
+        end,
+        message_key = 'a_mult',
+      })
+
+      return nil, true
     end
 
     if context.joker_main then
@@ -415,7 +418,6 @@ local stakataka = {
   soul_pos = {x = PokemonSprites["stakataka"].base.pos.x + 1, y = PokemonSprites["stakataka"].base.pos.y},
   config = {extra = {voucher_slots = 1, chips = 1, next_boost = 2, next_increase = 2, unscalable_dollars = 7, voucher_bought = 0, beat_boss = false}},
   loc_vars = function(self, info_queue, card)
-    
     info_queue[#info_queue+1] = {set = 'Other', key = 'ultra_beast'}
     info_queue[#info_queue+1] = {set = 'Other', key = 'beast_boost'}
     return {vars = {
@@ -489,7 +491,6 @@ local blacephalon = {
   soul_pos = {x = PokemonSprites["blacephalon"].base.pos.x + 1, y = PokemonSprites["blacephalon"].base.pos.y},
   config = {extra = {card_slots = 1, chips = 1, next_boost = 2, next_increase = 2, unscalable_mult = 23, unscalable_negative_mult = 11, amount_bought = 0}},
   loc_vars = function(self, info_queue, card)
-    
     info_queue[#info_queue+1] = {set = 'Other', key = 'ultra_beast'}
     info_queue[#info_queue+1] = {set = 'Other', key = 'beast_boost'}
     return {vars = {
@@ -560,15 +561,14 @@ local guzzlord = {
   gen = 7,
   pos = PokemonSprites["guzzlord"].base.pos,
   soul_pos = {x = PokemonSprites["guzzlord"].base.pos.x + 1, y = PokemonSprites["guzzlord"].base.pos.y},
-  config = {extra = {to_eat = 1, chips = 1, next_boost = 3, next_increase = 3, unscalable_mult = 1, unscalable_mult2 = 1}},
+  config = {extra = {to_eat = 1, chips = 1, next_boost = 3, next_increase = 3, unscalable_Xmult = 1, unscalable_mult2 = 1}},
   loc_vars = function(self, info_queue, card)
-    
     info_queue[#info_queue+1] = {set = 'Other', key = 'ultra_beast'}
     info_queue[#info_queue+1] = {set = 'Other', key = 'beast_boost'}
     return {vars = {
               card.ability.extra.to_eat,
               card.ability.extra.unscalable_mult2 * card.ability.extra.to_eat,
-              card.ability.extra.unscalable_mult,
+              card.ability.extra.unscalable_Xmult,
               card.ability.extra.next_boost - pokermon.energy.get_total_energy(card),
               card.ability.extra.to_eat <= 1 and "" or "s",
               card.ability.extra.next_boost - pokermon.energy.get_total_energy(card) <= 1 and "" or "s",
@@ -597,7 +597,7 @@ local guzzlord = {
 
     if context.joker_main then
       return {
-        xmult = card.ability.extra.unscalable_mult
+        xmult = card.ability.extra.unscalable_Xmult
       }
     end
 
@@ -624,10 +624,10 @@ local guzzlord = {
         if not G.GAME.modifiers.guzzlord_eat_shop_sign then table.insert(pool,{weight = 1, name = "shop sign"}) end
 
         if not next(pool) then
-          card.ability.extra.unscalable_mult = card.ability.extra.unscalable_mult - card.ability.extra.unscalable_mult2
+          card.ability.extra.unscalable_Xmult = card.ability.extra.unscalable_Xmult - card.ability.extra.unscalable_mult2
           SMODS.calculate_effect({message = localize("maelmc_hungry_dot")}, card)
         else
-          card.ability.extra.unscalable_mult = card.ability.extra.unscalable_mult + card.ability.extra.unscalable_mult2
+          card.ability.extra.unscalable_Xmult = card.ability.extra.unscalable_Xmult + card.ability.extra.unscalable_mult2
           local rng = maelmc_weighted_random(pool,"guzzlord")
           local result = rng["name"]
 
