@@ -301,7 +301,7 @@ local celesteela = {
         ref_value = 'unscalable_Xmult',
         scalar_value = 'unscalable_Xmult2',
         operation = function(ref_table, ref_value, initial, change)
-          ref_table[ref_value] = initial + #context.hand_drawn * (G.consumeables.config.card_limit - #G.consumeables.cards)
+          ref_table[ref_value] = initial + change * (G.consumeables.config.card_limit - #G.consumeables.cards)
         end,
         message_key = 'a_xmult',
       })
