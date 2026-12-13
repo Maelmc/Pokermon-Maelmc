@@ -553,8 +553,8 @@ local energy_reset = {
       if #G.consumeables.cards + G.GAME.consumeable_buffer >= G.consumeables.config.card_limit then return end
       if pokermon.energy.get_total_energy(target) <= 0 then return end
 
-      local typed = target.ability.energy_count or target.ability.extra.energy_count or 0
-      local colorless = target.ability.c_energy_count or target.ability.extra.c_energy_count or 0
+      local typed = target.ability.energy_count or (target.ability.extra and type(target.ability.extra) == "table" and target.ability.extra.energy_count) or 0
+      local colorless = target.ability.c_energy_count or (target.ability.extra and type(target.ability.extra) == "table" and target.ability.extra.c_energy_count) or 0
       if colorless > 0 then
         pokermon.energy.modify(target, "Colorless", -1, true)
         G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
