@@ -702,14 +702,7 @@ local mega_banette={
       local empty_slots = G.jokers.config.card_limit - #G.jokers.cards
       for _ = 1, empty_slots do
         local _fmb = SMODS.add_card({key = "j_maelmc_fake_mega_banette", edition = card.edition or nil})
-        for _ = 1, pokermon.energy.get_total_energy(card) do
-          pokermon.energy.energize(_fmb,nil,nil,true)
-          if _fmb.ability.extra.c_energy_count then
-              _fmb.ability.extra.c_energy_count = _fmb.ability.extra.c_energy_count + 1
-          else
-              _fmb.ability.extra.c_energy_count = 1
-          end
-        end
+        pokermon.energy.energize(_fmb, pokermon.energy.get_count(card), "Colorless", { silent = true })
       end
     end
 

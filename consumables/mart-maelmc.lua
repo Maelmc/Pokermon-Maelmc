@@ -541,22 +541,22 @@ local energy_reset = {
   soul_rate = .045,
   can_use = function(self, card)
     if #G.consumeables.cards + G.GAME.consumeable_buffer >= G.consumeables.config.card_limit then return false end
-    local target = pokermon.find_leftmost_or_highlighted(function(joker) return pokermon.energy.get_total_energy(joker) > 0 end)
+    local target = pokermon.find_leftmost_or_highlighted(function(joker) return pokermon.energy.get_count(joker) > 0 end)
     if target then return true end
     return false
   end,
   use = function(self, card, area, copier)
     pokermon.set_spoon_item(card)
 
-    local target = pokermon.find_leftmost_or_highlighted(function(joker) return pokermon.energy.get_total_energy(joker) > 0 end)
+    local target = pokermon.find_leftmost_or_highlighted(function(joker) return pokermon.energy.get_count(joker) > 0 end)
     while true do
       if #G.consumeables.cards + G.GAME.consumeable_buffer >= G.consumeables.config.card_limit then return end
-      if pokermon.energy.get_total_energy(target) <= 0 then return end
+      if pokermon.energy.get_count(target) <= 0 then return end
+      local typed, colorless = pokermon.energy.get_count(target, true)
 
-      local typed = target.ability.energy_count or (target.ability.extra and type(target.ability.extra) == "table" and target.ability.extra.energy_count) or 0
-      local colorless = target.ability.c_energy_count or (target.ability.extra and type(target.ability.extra) == "table" and target.ability.extra.c_energy_count) or 0
       if colorless > 0 then
-        pokermon.energy.modify(target, "Colorless", -1, true)
+        target.ability.poke_c_energy_count = target.ability.poke_c_energy_count - 1
+        pokermon.energy.energize(target, 1/2, nil, {skip_count = true, silent = true})
         G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
         G.E_MANAGER:add_event(Event({
           func = function()
@@ -569,12 +569,12 @@ local energy_reset = {
           end
         }))
       elseif typed > 0 then
-        local _type = pokermon.get_type(target)
-        local _key = pokermon.energy.get_matching_energy(target, true)
-        pokermon.energy.modify(target, _type, -1, true)
+        target.ability.poke_energy_count = target.ability.poke_energy_count - 1
+        pokermon.energy.energize(target, -1, nil, {skip_count = true, silent = true})
         G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
         G.E_MANAGER:add_event(Event({
           func = function()
+              local _key = pokermon.get_matching_energy(target, true)
               SMODS.add_card {
                   set = "Energy",
                   key = _key
@@ -588,7 +588,7 @@ local energy_reset = {
   end,
   in_pool = function(self)
     for _, v in pairs(G.jokers.cards) do
-      if pokermon.energy.get_total_energy(v) > 0 then
+      if pokermon.energy.get_count(v) > 0 then
         return true
       end
     end
