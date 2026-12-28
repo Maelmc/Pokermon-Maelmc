@@ -26,7 +26,7 @@ local pokerus =  {
         -- at any time, energize to max
         if E.get_count(card) < E.get_card_maximum(card) and card.ability[self.key] then
           local amount = E.get_card_maximum(card) - E.get_count(card)
-          pokermon.energy.energize(card, amount, nil, { silent = true })
+          pokermon.energy.energize(card, amount, { silent = true })
         end
 
         -- spread

@@ -556,7 +556,7 @@ local energy_reset = {
 
       if colorless > 0 then
         target.ability.poke_c_energy_count = target.ability.poke_c_energy_count - 1
-        pokermon.energy.energize(target, 1/2, nil, {skip_count = true, silent = true})
+        pokermon.energy.energize(target, -1, {skip_count = true, silent = true, force_c_penalty = true})
         G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
         G.E_MANAGER:add_event(Event({
           func = function()
@@ -570,7 +570,7 @@ local energy_reset = {
         }))
       elseif typed > 0 then
         target.ability.poke_energy_count = target.ability.poke_energy_count - 1
-        pokermon.energy.energize(target, -1, nil, {skip_count = true, silent = true})
+        pokermon.energy.energize(target, -1, {skip_count = true, silent = true})
         G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
         G.E_MANAGER:add_event(Event({
           func = function()
