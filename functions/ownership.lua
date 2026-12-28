@@ -344,36 +344,28 @@ SMODS.Consumable:take_ownership('wraith', {
 }, true)
 
 -- the following are just copied from Pokermon
+local rainbow_energy_use = SMODS.Consumable.obj_table.c_poke_double_rainbow_energy
+                       and type(SMODS.Consumable.obj_table.c_poke_double_rainbow_energy.use) == 'function'
+                       and SMODS.Consumable.obj_table.c_poke_double_rainbow_energy.use
 SMODS.Consumable:take_ownership('poke_double_rainbow_energy', {
   use = function(self, card, area, copier)
-    for i = 1, 2 do
-      pokermon.energy.use(self, card, area, copier, true)
-    end
-    if (not G.GAME.modifiers.no_interest) and (not maelmc_should_cleanse_tag()) then
-      G.GAME.modifiers.poke_reset_no_interest = true
-      G.GAME.modifiers.no_interest = true
+    rainbow_energy_use(self, card, area, copier)
+    if G.GAME.modifiers.poke_reset_no_interest and maelmc_should_cleanse_tag() then
+      G.GAME.modifiers.poke_reset_no_interest = false
+      G.GAME.modifiers.no_interest = false
     end
   end,
 }, true)
 
 SMODS.Consumable:take_ownership('poke_nightmare', {
   use = function(self, card)
-    local choice = nil
-    if G.jokers.highlighted and #G.jokers.highlighted == 1 then
-      choice = G.jokers.highlighted[1]
-    else
-      choice = G.jokers.cards[1]
-    end
-    local energy = pokermon.energy.get_matching_energy(choice, true) or "c_poke_colorless_energy"
+    local choice = pokermon.find_leftmost_or_highlighted()
+    local energy = pokermon.get_matching_energy(choice, true) or "c_poke_colorless_energy"
     if energy then
       local max = (energy == "c_poke_bird_energy") and 1 or 2
-      local context = {}
-      for i= 1, max do
-        local _card = create_card("Energy", G.pack_cards, nil, nil, true, true, energy, nil)
-        local edition = {negative = true}
-        _card:set_edition(edition, true)
-        _card:add_to_deck()
-        G.consumeables:emplace(_card)
+      for _ = 1, max do
+        local _card = SMODS.add_card({set = "poke_energy", area = G.consumeables, key = energy, skip_materialize = true, soulable = true})
+        _card:set_edition({negative = true}, true)
       end
     end
     if not maelmc_should_cleanse_tag() then SMODS.destroy_cards(choice) end

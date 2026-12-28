@@ -234,15 +234,6 @@ match_indent = true
 payload = '''stay_flipped = stay_flipped or (self ~= G.hand and #find_joker("mega_malamar") > 0)'''
 
 
-# Preventing pokerus from acting weirdly when evolving
-[[patches]]
-[patches.pattern]
-target = '=[SMODS Pokermon "functions/pokefunctions.lua"]'
-pattern = '''if card.ability.extra.energy_count or card.ability.extra.c_energy_count then'''
-position = "at"
-match_indent = true
-payload = '''if (card.ability.extra.energy_count or card.ability.extra.c_energy_count) and not card.ability.maelmc_pokerus then'''
-
 # Wonder Trade
 [[patches]]
 [patches.pattern]
@@ -621,7 +612,7 @@ end
 # Prevent Sun Stone from rolling Ogerpon rank
 [[patches]]
 [patches.pattern]
-target = '=[SMODS Pokermon "pokemon/pokejokers_21.lua"]'
+target = '=[SMODS Pokermon "game_objects/pokemon/pokejokers_21.lua"]'
 pattern = '''set_nature = function(self,card)'''
 position = 'after'
 match_indent = true
